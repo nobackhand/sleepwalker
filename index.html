@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sleepwalker</title>
+<meta name="description" content="She walks in her sleep and cannot be steered. Turn the world around her and bring her safely to bed, in six small dreams.">
+<meta name="theme-color" content="#0c0a1e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sleepwalker">
+<meta property="og:description" content="She cannot be steered. Only the world can turn. A quiet 3D puzzle game in six dreams.">
+<meta property="og:url" content="https://nobackhand.github.io/sleepwalker/">
+<meta property="og:image" content="https://nobackhand.github.io/sleepwalker/docs/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sleeping girl walks across a floating island at night">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231c1738'/%3E%3Cpath d='M20 6a10 10 0 1 0 6 14A9 9 0 0 1 20 6z' fill='%23fdf3d0'/%3E%3C/svg%3E">
 <style>
   html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#0c0a1e;
                font-family: Georgia, 'Times New Roman', serif; }
@@ -15,17 +27,19 @@
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(10,6,24,0.55) 100%); }
 
   #hud { position:absolute; top:max(18px, env(safe-area-inset-top));
-         left:max(22px, env(safe-area-inset-left)); opacity:0.92; }
+         left:max(22px, env(safe-area-inset-left)); max-width:60%; opacity:0.95; }
   #hudLevel { font-style:italic; font-size:15px; letter-spacing:2.5px; color:#cabfe8; text-shadow:0 0 12px rgba(90,70,140,0.8); }
-  #hudHint  { margin-top:5px; font-size:12.5px; letter-spacing:1.2px; color:#9d92c4; opacity:1;
+  #hudHint  { margin-top:6px; font-size:14px; line-height:1.4; letter-spacing:0.6px; color:#d5c8ef; opacity:1;
+              text-shadow:0 1px 6px rgba(8,5,20,0.9);
               transition:opacity 2.5s ease; }
   #hudHint.faded { opacity:0; }
   #hudKeys { position:absolute; top:max(18px, env(safe-area-inset-top));
-             right:max(22px, env(safe-area-inset-right)); text-align:right; font-size:12.5px;
-             letter-spacing:1.5px; color:#a89ecf; text-shadow:0 1px 6px rgba(8,5,20,0.9); }
-  #hudBtns { position:absolute; top:52px; right:16px; display:flex; gap:8px; pointer-events:auto; }
-  .hbtn { width:40px; height:40px; border-radius:50%; border:1px solid #54487e;
-          background:rgba(20,14,40,0.55); color:#cabfe8; font-size:17px; line-height:38px;
+             right:max(22px, env(safe-area-inset-right)); text-align:right; font-size:14px;
+             line-height:1.4; letter-spacing:0.6px; color:#cabfe8; text-shadow:0 1px 6px rgba(8,5,20,0.9); }
+  #hudBtns { position:absolute; top:max(14px, env(safe-area-inset-top)); right:max(16px, env(safe-area-inset-right));
+             display:flex; gap:10px; pointer-events:auto; }
+  .hbtn { width:44px; height:44px; box-sizing:border-box; border-radius:50%; border:1px solid #54487e;
+          background:rgba(20,14,40,0.55); color:#cabfe8; font-size:18px; line-height:42px;
           text-align:center; cursor:pointer; user-select:none; -webkit-user-select:none;
           font-family:Georgia, serif; }
   .hbtn:active { background:rgba(52,40,86,0.75); }
@@ -33,32 +47,53 @@
   #dialWrap { position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
               display:flex; flex-direction:column; align-items:center; gap:4px; opacity:0.85; }
   #dial { width:54px; height:54px; }
-  #dialLbl { font-size:10px; letter-spacing:3px; color:#7d74a6; font-style:italic; }
+  #dialLbl { font-size:12px; letter-spacing:2px; color:#cabfe8; text-shadow:0 1px 5px rgba(8,5,20,0.9); font-style:italic; }
 
-  #stuck { position:absolute; bottom:96px; width:100%; text-align:center; font-style:italic;
-           font-size:14px; color:#bfa9d8; opacity:0; transition:opacity 1.2s ease;
-           text-shadow:0 0 10px rgba(0,0,0,0.6); }
+  #stuck { position:absolute; bottom:108px; width:100%; text-align:center; font-style:italic;
+           font-size:16px; color:#efe6fb; opacity:0; transition:opacity 1.2s ease;
+           text-shadow:0 1px 8px rgba(8,5,20,0.95); }
+  /* first-dream guidance: what to do, at the moment it matters */
+  #coach { position:absolute; bottom:112px; left:50%; transform:translateX(-50%); width:max-content;
+           max-width:calc(100% - 72px); padding:10px 18px; border-radius:20px; text-align:center;
+           font-size:17px; line-height:1.4; color:#f5effc; background:rgba(20,14,40,0.78);
+           opacity:0; transition:opacity 0.35s ease; }
+  #coach.show { opacity:1; }
+  #coach, #stuck, #ovT, #ovS, #ovI { text-wrap:balance; }
   #stuck.show { opacity:0.95; pointer-events:auto; cursor:pointer; }
-  @media (prefers-reduced-motion: reduce){ #ovP { animation:none; opacity:0.8; } }
+  @media (prefers-reduced-motion: reduce){ #ovP { animation:none; opacity:1; } }
 
   #intro { position:absolute; top:34%; width:100%; text-align:center; opacity:0;
            transition:opacity 1.4s ease; }
   #intro.show { opacity:1; }
-  #introNum { font-size:13px; letter-spacing:6px; color:#8e82ba; text-transform:uppercase; }
-  #introName { font-size:44px; font-style:italic; margin-top:10px; color:#e8dff7;
+  #introNum { font-size:14px; letter-spacing:5px; color:#d5c8ef; text-transform:uppercase; }
+  #introName { font-size:clamp(30px, 9vw, 44px); font-style:italic; margin-top:10px; color:#e8dff7;
                text-shadow:0 0 30px rgba(140,110,200,0.55); letter-spacing:3px; }
 
   #ov { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
         justify-content:center; text-align:center; background:rgba(11,7,26,0.0);
         opacity:0; transition:opacity 0.9s ease; }
   #ov.show { opacity:1; background:rgba(11,7,26,0.55); backdrop-filter:blur(2px); }
-  #ovT { font-size:56px; font-style:italic; color:#f0e8fb; margin:0 30px;
+  /* the menu text replaces the in-game labels instead of lying on top of them */
+  #ui.menu #hud, #ui.menu #hudKeys, #ui.menu #dialWrap { visibility:hidden; }
+  #ovT { font-size:clamp(34px, 10vw, 56px); font-style:italic; color:#f0e8fb; margin:0 30px;
          text-shadow:0 0 40px rgba(150,120,220,0.6); letter-spacing:2px; font-weight:normal; }
-  #ovS { font-size:17px; color:#b3a6d6; margin-top:16px; font-style:italic; letter-spacing:1px; }
-  #ovI { font-size:14px; color:#9d92c4; margin-top:30px; line-height:2.1; letter-spacing:1.5px; }
-  #ovP { font-size:14px; color:#d5c8ef; margin-top:38px; letter-spacing:3px;
+  #ovT.title { font-size:min(56px, 7.6vw); letter-spacing:0.28em; margin-right:calc(30px - 0.28em); white-space:nowrap; }
+  #ovS { font-size:18px; line-height:1.4; color:#d5c8ef; margin:16px 28px 0; font-style:italic; letter-spacing:1px; }
+  #ovI { font-size:16px; color:#cabfe8; margin:26px 28px 0; line-height:1.75; letter-spacing:0.5px; }
+  #ovP { font-size:17px; color:#f0e8fb; margin:32px 28px 0; letter-spacing:1px;
          animation:pulse 2.4s ease-in-out infinite; }
-  @keyframes pulse { 0%,100%{opacity:0.45} 50%{opacity:1} }
+  @keyframes pulse { 0%,100%{opacity:0.7} 50%{opacity:1} }
+  .dreams { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:10px; }
+  .dreams button { width:44px; height:44px; border-radius:50%; border:1px solid #7a6bab; cursor:pointer;
+                   background:rgba(20,14,40,0.7); color:#f0e8fb; font:18px Georgia, 'Times New Roman', serif; }
+  .dreams button:focus-visible { outline:2px solid #ffd9a0; outline-offset:2px; }
+  #ov.show .dreams button, #ov.show .again { pointer-events:auto; }
+  .again { padding:12px 26px; border-radius:24px; border:1px solid #7a6bab; cursor:pointer;
+           background:rgba(20,14,40,0.7); color:#f0e8fb; font:17px Georgia, 'Times New Roman', serif; }
+  #ui.halt #hudBtns { display:none; }
+  @media (max-height:480px){
+    #ovT, #ovT.title { font-size:34px; } #ovI { margin-top:10px; line-height:1.4; } #ovP { margin-top:12px; } #ovS { margin-top:8px; }
+  }
   .hidden { display:none !important; }
 </style>
 </head>
@@ -72,10 +107,11 @@
   </div>
   <div id="hudKeys">drag / ← → &nbsp;turn the world<br>R restart · M sound</div>
   <div id="hudBtns" class="hidden">
-    <div class="hbtn" id="btnRestart" title="restart">↻</div>
-    <div class="hbtn" id="btnMute" title="sound">♪</div>
+    <div class="hbtn" id="btnRestart" role="button" aria-label="Restart this dream" title="restart">↻</div>
+    <div class="hbtn" id="btnMute" role="button" aria-label="Sound" title="sound">♪</div>
   </div>
   <div id="stuck">the dream resists… turn the world, or press R</div>
+  <div id="coach" aria-live="polite"></div>
   <div id="intro"><div id="introNum"></div><div id="introName"></div></div>
   <div id="dialWrap">
     <svg id="dial" viewBox="-30 -30 60 60">
@@ -99,10 +135,20 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
-if (typeof THREE === 'undefined') {
-  document.getElementById('ovT').textContent = 'The dream needs the internet';
-  document.getElementById('ovS').textContent = 'Three.js could not load — connect and refresh.';
+/* a message and a way on, for everything that can stop the game before it starts */
+function cannotStart(title, text){
+  document.getElementById('ovT').textContent = title;
+  document.getElementById('ovS').textContent = text;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'again'; b.textContent = 'Try again';
+  b.addEventListener('click', ()=>location.reload());
+  document.getElementById('ovI').replaceChildren(b);
+  document.getElementById('ovP').textContent = '';
+  document.getElementById('ui').classList.add('menu', 'halt');
   document.getElementById('ov').classList.add('show');
+}
+if (typeof THREE === 'undefined') {
+  cannotStart('She is waiting for the internet', 'One part of the game has to be downloaded when it starts. Please connect and try again.');
   throw new Error('THREE failed to load');
 }
 
@@ -165,8 +211,14 @@ function jitterVerts(g, amp, seed, scaleMode){
 
 /* ============================== renderer / scene ============================== */
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); }
+catch(e){
+  cannotStart('The night stays dark', 'This browser could not start 3D graphics (WebGL). Another browser, or turning on hardware acceleration, may help.');
+  throw e;
+}
+let pixelRatio = Math.min(window.devicePixelRatio, 2);
+renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -185,7 +237,8 @@ window.addEventListener('resize', ()=>{
   camera.aspect = w/h;
   camera.fov = camera.aspect < 1 ? 74 : 60;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  pixelRatio = Math.min(window.devicePixelRatio, pixelRatio);
+  renderer.setPixelRatio(pixelRatio);
   renderer.setSize(w, h);
 });
 
@@ -752,7 +805,7 @@ function buildLevels(){
   }
   // 1 — The First Step
   L.push({
-    name:'The First Step', hint:'drag ⟷ to turn her world · soft landings keep her asleep',
+    name:'The First Step', hint:'soft landings keep her asleep',
     seed:11, treeDensity:1.1, w:5.0,
     segs:segs([[0,14,0],[15.8,10,0],[27.8,9,35],[38.6,11,35,5.4,0,1]], 5.0),
     bed:{ seg:3, off:8.2 }, rocks:[], gates:[],
@@ -859,6 +912,7 @@ const camPos=V3(0,3,-8), camUp=V3(0,1,0);
 const girl=buildGirl();
 scene.add(girl.grp);
 let walkPhase=0, groundedVis=false;
+const CALM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 let camDip=0, landK=0, lastStepPh=0;   // landing camera weight / gown-hair spring / footstep phase
 
 /* zzz sprites */
@@ -1047,6 +1101,21 @@ function loadLevel(i){
 }
 
 /* ============================== overlays / state flow ============================== */
+/* dream 1 explains the one thing that is easy to get wrong: when to turn */
+let coachText='';
+function updateCoach(){
+  let t='';
+  if (levelIndex===0 && (state==='intro'||state==='play')){
+    const off=wrapPi(segList[2].phi-thetaT);
+    if (p.z<11) t='She walks on her own. Turn the world only at an edge.';
+    else if (p.z>23.4 && p.z<30 && Math.abs(off)>0.2)
+      t=(COARSE ? 'Now drag right' : 'Now drag right, or hold →,')+' until the next island lies flat';
+  }
+  if (t===coachText) return;
+  coachText=t;
+  if (t) el('coach').textContent=t;
+  el('coach').classList.toggle('show', !!t);
+}
 let hintTimer=0, introTimer=0;
 function showHint(text){
   if (text) el('hudHint').textContent = text;
@@ -1062,10 +1131,21 @@ function showIntroCard(){
 function showOv(t,s,inst,prm){
   el('ovT').textContent=t; el('ovS').textContent=s;
   el('ovI').innerHTML=inst||''; el('ovP').textContent=prm||'';
-  el('ov').classList.add('show');
+  el('ovT').classList.toggle('title', state==='title');
+  el('ov').classList.add('show'); el('ui').classList.add('menu');
   ovShown=true;
 }
-function hideOv(){ el('ov').classList.remove('show'); ovShown=false; }
+function hideOv(){ el('ov').classList.remove('show'); el('ui').classList.remove('menu'); ovShown=false; }
+/* one button per unlocked dream, so revisiting works without a keyboard */
+function dreamButtons(){
+  let h='';
+  for (let i=0;i<=best;i++) h+='<button type="button" data-dream="'+i+'" aria-label="Dream '+(i+1)+', '+LEVELS[i].name+'">'+(i+1)+'</button>';
+  return '<div class="dreams">'+h+'</div>';
+}
+el('ovI').addEventListener('click', e=>{
+  const b=e.target.closest && e.target.closest('button[data-dream]');
+  if (b && ovShown && (state==='title'||state==='end')) beginIntroFor(parseInt(b.dataset.dream,10));
+});
 
 function startDream(){
   audioInit();
@@ -1073,6 +1153,11 @@ function startDream(){
   state='intro'; introT=0;
   showHint();          // re-arm the hint the boot-time load started fading
   showIntroCard();
+}
+/* where a returning player goes on: the furthest dream, or the first once all are done */
+function resumeLevel(){
+  try { if (best===LEVELS.length-1 && saneTime(parseFloat(localStorage.getItem('sw_t'+best)))) return 0; } catch(e){}
+  return best;
 }
 function beginIntroFor(i){
   audioInit();         // number-key starts must also unlock audio
@@ -1085,6 +1170,7 @@ const WOKE_SUBS=[ 'Too hard a landing for so soft a dream.',
   'The dream shattered like glass.', 'Some bruises reach into sleep.' ];
 const VOID_SUBS=[ 'The dream drifted beyond the moon’s reach.',
   'She fell past the last of the islands.', 'The night is very large, and she is very small.' ];
+const FIRST_TIP='Turn the world only at an edge.<br>Too early, and she slides off.';
 function fail(kind){
   if (state!=='play') return;
   state=kind; failT=0;
@@ -1115,13 +1201,14 @@ function retry(){ beginIntroFor(levelIndex); }
 
 function showTitle(){
   state='title';
-  showOv('S L E E P W A L K E R',
+  showOv('SLEEPWALKER',
     'she cannot be steered — only the world can turn',
-    'she walks on her own, fast asleep<br>' +
-    'drag ⟷ (or ← →) to rotate the world’s gravity<br>' +
-    'guide her to her bed · soft landings only · don’t let her fall' +
-    (best>0 ? '<br><br>press 1–'+(best+1)+' to revisit a dream' : ''),
-    COARSE ? 'touch — begin the dream' : 'click or press space — begin the dream');
+    'She walks on her own, fast asleep.<br>' +
+    (COARSE ? 'Drag left or right to turn the world,<br>' : 'Drag, or use ← →, to turn the world,<br>') +
+    'and bring her safely to her bed.' +
+    (best>0 ? '<br><br>Choose a dream'+dreamButtons() : ''),
+    (COARSE ? 'tap to ' : 'click or press space to ') +
+    (levelIndex>0 ? 'continue with dream '+(levelIndex+1) : 'begin the dream'));
 }
 
 /* ============================== input ============================== */
@@ -1156,7 +1243,8 @@ window.addEventListener('wheel', e=>{
 }, { passive:true });
 window.addEventListener('contextmenu', e=>e.preventDefault());
 window.addEventListener('keydown', e=>{
-  if (e.repeat) return;   // held R must not rebuild the level at key-repeat rate
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;   // held R must not rebuild the level at key-repeat rate
+  if (e.target.tagName==='BUTTON' && (e.key===' '||e.key==='Enter')) return;   // the button handles it
   const k=e.key.toLowerCase();
   if (k==='arrowleft'||k==='a') keyRot=-1;
   if (k==='arrowright'||k==='d') keyRot=1;
@@ -1185,7 +1273,8 @@ const COARSE = window.matchMedia && window.matchMedia('(pointer:coarse)').matche
 function syncMuteBtn(){ el('btnMute').textContent = AU.muted ? '∅' : '♪'; }
 if (COARSE){
   el('hudBtns').classList.remove('hidden');
-  el('hudKeys').innerHTML = 'drag ⟷ &nbsp;turn the world';
+  el('hudKeys').classList.add('hidden');      // the hints say it, and the buttons need the room
+  el('stuck').textContent='the dream resists… turn the world, or tap here to restart';
   syncMuteBtn();
 }
 el('btnRestart').addEventListener('pointerdown', e=>{
@@ -1204,7 +1293,7 @@ el('stuck').addEventListener('pointerdown', e=>{
 /* a lost WebGL context otherwise leaves a permanently black canvas */
 canvas.addEventListener('webglcontextlost', e=>{
   e.preventDefault();
-  showOv('The dream flickered out', 'the graphics context was lost — refresh to dream again', '', '');
+  cannotStart('The dream flickered out', 'The graphics stopped. Your progress is saved.');
 });
 
 /* ============================== autopilot (debug/self-test) ============================== */
@@ -1387,8 +1476,9 @@ function update(rdt){
   if (state==='woke'||state==='void'){
     failT+=rdt;
     if (failT>1.1 && !ovShown){
-      if (state==='woke') showOv('She woke up.', WOKE_SUBS[(Math.random()*WOKE_SUBS.length)|0], '', 'click — dream again');
-      else showOv('Lost in the endless night.', VOID_SUBS[(Math.random()*VOID_SUBS.length)|0], '', 'click — dream again');
+      const again=(COARSE ? 'tap' : 'click or press space')+' to dream again';
+      if (state==='woke') showOv('She woke up.', WOKE_SUBS[(Math.random()*WOKE_SUBS.length)|0], levelIndex===0 ? FIRST_TIP : '', again);
+      else showOv('Lost in the endless night.', VOID_SUBS[(Math.random()*VOID_SUBS.length)|0], levelIndex===0 ? FIRST_TIP : '', again);
     }
   }
   if (state==='won'){
@@ -1398,7 +1488,8 @@ function update(rdt){
         (winStat.record ? ' — her gentlest crossing yet' : ' · gentlest '+fmtTime(winStat.best));
       if (levelIndex+1>=LEVELS.length)
         showOv('Home at last.', 'She never knew how far she walked.',
-               tLine+'<br>thank you for keeping her asleep', 'press R to dream it all again');
+               tLine+'<br>Thank you for keeping her asleep.<br><br>Choose a dream'+dreamButtons(),
+               (COARSE ? 'tap' : 'click or press space')+' to dream it all again');
       else showOv('She sleeps on…', 'dream '+(levelIndex+2)+' of '+LEVELS.length+' approaches', tLine, '');
     }
     if (wonT>2.6){
@@ -1490,9 +1581,11 @@ function update(rdt){
     else { stuckT+=rdt; if (stuckT>4.5) el('stuck').classList.add('show'); }
   } else { el('stuck').classList.remove('show'); }
 
+  updateCoach();
+
   // ---- camera ----
   if (state==='title'){
-    const a=T*0.22;
+    const a=CALM ? -2.2 : T*0.22;               // reduced motion: a still picture behind the title
     _look.copy(p);
     camPos.set(p.x+Math.cos(a)*6.5, p.y+2.4, p.z+Math.sin(a)*6.5);
     camUp.lerp(V3(0,1,0), 0.05).normalize();
@@ -1506,7 +1599,7 @@ function update(rdt){
     camUp.lerp(up, camSnap?1:clamp(6*rdt,0,1)).normalize();
     // landing weight: a decaying dip applied on top of camPos, never stored into it
     camDip*=Math.exp(-4*rdt);
-    if (camSnap) camDip=0;
+    if (camSnap || CALM) camDip=0;
     camera.position.copy(camPos).addScaledVector(camUp, -camDip);
     camera.up.copy(camUp);
     _look.copy(p).addScaledVector(up,1.0).addScaledVector(FWD,3.6);
@@ -1585,7 +1678,7 @@ function update(rdt){
       metGeo.attributes.position.needsUpdate=true;
       metGeo.attributes.color.needsUpdate=true;
     }
-  } else { meteor.next-=rdt; if (meteor.next<=0) spawnMeteor(); }
+  } else if (!CALM){ meteor.next-=rdt; if (meteor.next<=0) spawnMeteor(); }
 
   // aurora breathes — UV scroll + slow sway
   for (let i=0;i<auroras.length;i++){
@@ -1603,9 +1696,24 @@ function update(rdt){
   }
 }
 
+/* slow devices: draw fewer pixels rather than fewer pictures per second */
+let slowN=0, slowT=0;
+function easeResolution(dt){
+  if (dt>1) return;                            // coming back from another tab, not slowness
+  slowN++; slowT+=dt;
+  if (slowT<2) return;
+  if (slowN/slowT<35 && pixelRatio>1){
+    pixelRatio=Math.max(1, pixelRatio-0.5);
+    renderer.setPixelRatio(pixelRatio);
+  }
+  slowN=0; slowT=0;
+}
+
 function animate(){
   requestAnimationFrame(animate);
-  update(Math.min(clock.getDelta(), 0.05));
+  const dt=clock.getDelta();
+  easeResolution(dt);
+  update(Math.min(dt, 0.05));
   melodyTick();
   renderer.render(scene, camera);
 }
@@ -1647,7 +1755,7 @@ window.SW = {
 };
 
 /* ============================== go ============================== */
-loadLevel(0);
+loadLevel(resumeLevel());
 showTitle();
 animate();
 </script>

@@ -1,33 +1,38 @@
 # Sleepwalker
 
-A 3D puzzle game in a single HTML file. You never touch her — she sleepwalks endlessly forward across floating dream islands, and you rotate the world's gravity around her path with your mouse. Guide her to her bed across 5 dreams without letting her fall into the night or land hard enough to wake her.
+She walks in her sleep and cannot be steered. You turn the world around her instead, until the next island lies flat beneath her feet, and bring her safely to her bed.
 
-**Play:** open `index.html` in a browser (needs internet once, for the Three.js CDN).
+A quiet 3D puzzle game in six short dreams, for phones and computers.
 
-## Controls
+![A sleeping girl walks across a floating island at night](docs/preview.jpg)
 
-| Input | Action |
-|---|---|
-| Drag ⟷ / ← → / scroll | Rotate the world's gravity |
-| R | Restart the dream |
-| M | Mute |
-| 1–6 | Replay unlocked dreams |
+**[Play in the browser](https://nobackhand.github.io/sleepwalker/)**, or download `index.html` and open it.
+
+## How to play
+
+She walks on her own. Turn the world **when she reaches an edge**: too early and she slides off, too late and she falls. A hard landing wakes her.
+
+| Action | Phone or tablet | Computer |
+|---|---|---|
+| Turn the world | drag left or right | drag, `←` `→` or mouse wheel |
+| Start the dream again | ↻ | `R` |
+| Sound on or off | ♪ | `M` |
+| Choose an unlocked dream | tap its number on the first screen | click it, or press `1` to `6` |
 
 ## The six dreams
 
-1. **The First Step** — gaps and your first tilt
-2. **Turning in Sleep** — the path spirals away
-3. **Falling Upward** — let her fall, then turn the world over
-4. **The Winding Stair** — a lantern-lit helix
-5. **The Way Home** — everything, and her bed at the end
-6. **The Undertow** — a pendulum path that swings back on itself, and the sky crossed twice
+1. **The First Step**: gaps and your first tilt
+2. **Turning in Sleep**: the path spirals away
+3. **Falling Upward**: let her fall, then turn the world over
+4. **The Winding Stair**: a lantern-lit helix
+5. **The Way Home**: everything you have learned
+6. **The Undertow**: a path that swings back, and the sky crossed twice
 
-## Notes
+## Good to know
 
-- Three.js r128 (UMD, CDN), everything else procedural in one file: geometry, palette, WebAudio music-box lullaby, rotation chimes.
-- Soft landings only: impacts above the wake threshold end the dream.
-- Each dream remembers her gentlest crossing time (shown when she reaches the bed).
-- The night is alive: shooting stars, twin aurora ribbons, a dream-trail at her feet, landing dust and footsteps.
-- `window.SW` exposes a debug/autopilot API (`SW.warp(n)`, `SW.auto(true)`, `SW.step(frames)`) used to verify all 5 levels are completable headlessly.
+- Your furthest dream, best times and sound setting are kept in your browser, on your device only.
+- No account, no ads, no tracking.
+- The game needs the internet when it starts, to load the 3D library [Three.js](https://threejs.org) from cdnjs.
+- If your device is set to reduce motion, the title picture stands still and extra camera movement is left out. The world itself still turns, because that is the game.
 
-Built in one shot by Claude (Fable 5), 2026-07-16.
+Everything else, from the islands to the lullaby, is made in the one file while you play.
