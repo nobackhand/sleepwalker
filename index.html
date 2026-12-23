@@ -75,7 +75,10 @@
   .dreams button { width:44px; height:44px; border-radius:50%; border:1px solid #7a6bab; cursor:pointer;
                    background:rgba(20,14,40,0.7); color:#f0e8fb; font:18px Georgia, 'Times New Roman', serif; }
   .dreams button:focus-visible { outline:2px solid #ffd9a0; outline-offset:2px; }
-  #ov.show .dreams button { pointer-events:auto; }
+  #ov.show .dreams button, #ov.show .again { pointer-events:auto; }
+  .again { padding:12px 26px; border-radius:24px; border:1px solid #7a6bab; cursor:pointer;
+           background:rgba(20,14,40,0.7); color:#f0e8fb; font:17px Georgia, 'Times New Roman', serif; }
+  #ui.halt #hudBtns { display:none; }
   @media (max-height:480px){
     #ovT { font-size:34px; } #ovI { margin-top:10px; line-height:1.4; } #ovP { margin-top:12px; } #ovS { margin-top:8px; }
   }
@@ -120,10 +123,20 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
-if (typeof THREE === 'undefined') {
-  document.getElementById('ovT').textContent = 'The dream needs the internet';
-  document.getElementById('ovS').textContent = 'Three.js could not load — connect and refresh.';
+/* a message and a way on, for everything that can stop the game before it starts */
+function cannotStart(title, text){
+  document.getElementById('ovT').textContent = title;
+  document.getElementById('ovS').textContent = text;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'again'; b.textContent = 'Try again';
+  b.addEventListener('click', ()=>location.reload());
+  document.getElementById('ovI').replaceChildren(b);
+  document.getElementById('ovP').textContent = '';
+  document.getElementById('ui').classList.add('menu', 'halt');
   document.getElementById('ov').classList.add('show');
+}
+if (typeof THREE === 'undefined') {
+  cannotStart('She is waiting for the internet', 'One part of the game has to be downloaded when it starts. Please connect and try again.');
   throw new Error('THREE failed to load');
 }
 
@@ -186,8 +199,14 @@ function jitterVerts(g, amp, seed, scaleMode){
 
 /* ============================== renderer / scene ============================== */
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); }
+catch(e){
+  cannotStart('The night stays dark', 'This browser could not start 3D graphics (WebGL). Another browser, or turning on hardware acceleration, may help.');
+  throw e;
+}
+let pixelRatio = Math.min(window.devicePixelRatio, 2);
+renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -206,7 +225,8 @@ window.addEventListener('resize', ()=>{
   camera.aspect = w/h;
   camera.fov = camera.aspect < 1 ? 74 : 60;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  pixelRatio = Math.min(window.devicePixelRatio, pixelRatio);
+  renderer.setPixelRatio(pixelRatio);
   renderer.setSize(w, h);
 });
 
@@ -880,6 +900,7 @@ const camPos=V3(0,3,-8), camUp=V3(0,1,0);
 const girl=buildGirl();
 scene.add(girl.grp);
 let walkPhase=0, groundedVis=false;
+const CALM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 let camDip=0, landK=0, lastStepPh=0;   // landing camera weight / gown-hair spring / footstep phase
 
 /* zzz sprites */
@@ -1260,7 +1281,7 @@ el('stuck').addEventListener('pointerdown', e=>{
 /* a lost WebGL context otherwise leaves a permanently black canvas */
 canvas.addEventListener('webglcontextlost', e=>{
   e.preventDefault();
-  showOv('The dream flickered out', 'the graphics context was lost — refresh to dream again', '', '');
+  cannotStart('The dream flickered out', 'The graphics stopped. Your progress is saved.');
 });
 
 /* ============================== autopilot (debug/self-test) ============================== */
@@ -1552,7 +1573,7 @@ function update(rdt){
 
   // ---- camera ----
   if (state==='title'){
-    const a=T*0.22;
+    const a=CALM ? -2.2 : T*0.22;               // reduced motion: a still picture behind the title
     _look.copy(p);
     camPos.set(p.x+Math.cos(a)*6.5, p.y+2.4, p.z+Math.sin(a)*6.5);
     camUp.lerp(V3(0,1,0), 0.05).normalize();
@@ -1566,7 +1587,7 @@ function update(rdt){
     camUp.lerp(up, camSnap?1:clamp(6*rdt,0,1)).normalize();
     // landing weight: a decaying dip applied on top of camPos, never stored into it
     camDip*=Math.exp(-4*rdt);
-    if (camSnap) camDip=0;
+    if (camSnap || CALM) camDip=0;
     camera.position.copy(camPos).addScaledVector(camUp, -camDip);
     camera.up.copy(camUp);
     _look.copy(p).addScaledVector(up,1.0).addScaledVector(FWD,3.6);
@@ -1645,7 +1666,7 @@ function update(rdt){
       metGeo.attributes.position.needsUpdate=true;
       metGeo.attributes.color.needsUpdate=true;
     }
-  } else { meteor.next-=rdt; if (meteor.next<=0) spawnMeteor(); }
+  } else if (!CALM){ meteor.next-=rdt; if (meteor.next<=0) spawnMeteor(); }
 
   // aurora breathes — UV scroll + slow sway
   for (let i=0;i<auroras.length;i++){
@@ -1663,9 +1684,24 @@ function update(rdt){
   }
 }
 
+/* slow devices: draw fewer pixels rather than fewer pictures per second */
+let slowN=0, slowT=0;
+function easeResolution(dt){
+  if (dt>1) return;                            // coming back from another tab, not slowness
+  slowN++; slowT+=dt;
+  if (slowT<2) return;
+  if (slowN/slowT<35 && pixelRatio>1){
+    pixelRatio=Math.max(1, pixelRatio-0.5);
+    renderer.setPixelRatio(pixelRatio);
+  }
+  slowN=0; slowT=0;
+}
+
 function animate(){
   requestAnimationFrame(animate);
-  update(Math.min(clock.getDelta(), 0.05));
+  const dt=clock.getDelta();
+  easeResolution(dt);
+  update(Math.min(dt, 0.05));
   melodyTick();
   renderer.render(scene, camera);
 }
